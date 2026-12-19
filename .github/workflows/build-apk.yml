@@ -17,29 +17,19 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v3
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK Licenses
+        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       - name: Make Gradlew Executable
         run: chmod +x ./gradlew
 
-      - name: Build Release Bundle (AAB for Google Play Store)
-        run: ./gradlew bundleRelease --stacktrace
-
       - name: Build Release APK (Direct Install)
         run: ./gradlew assembleRelease --stacktrace
-
-      - name: Upload Play Store Bundle (AAB) Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: DreamsCRM-PlayStore-Bundle-AAB
-          path: app/build/outputs/bundle/release/*.aab
-          if-no-files-found: warn
 
       - name: Upload Installable APK Artifact
         uses: actions/upload-artifact@v4
